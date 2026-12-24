@@ -11,6 +11,10 @@ updates:
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
+    # These two move when Resend's SDK moves them, with the port.
+    ignore:
+      - dependency-name: postal-mime
+      - dependency-name: standardwebhooks
   - package-ecosystem: github-actions
     directory: "/"
     schedule: { interval: weekly }
