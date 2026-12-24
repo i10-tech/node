@@ -1,0 +1,71 @@
+{
+  "name": "@i10/node",
+  "version": "0.1.1",
+  "description": "Node.js library for the i10 API.",
+  "license": "MIT",
+  "homepage": "https://docs.i10.tech",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/i10-tech/node.git"
+  },
+  "bugs": "https://github.com/i10-tech/node/issues",
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "check-types": "bun check && bun check -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "postal-mime": "2.7.6",
+    "standardwebhooks": "1.1.1"
+  },
+  "devDependencies": {
+    "@react-email/render": "2.0.6",
+    "@types/bun": "^1.5.0",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "resend": "6.51.2",
+    "tsup": "^9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "peerDependencies": {
+    "@react-email/render": "*"
+  },
+  "peerDependenciesMeta": {
+    "@react-email/render": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "bun@1.5.0"
+}

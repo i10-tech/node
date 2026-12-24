@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: "/"
+    schedule: { interval: weekly }
+    groups:
+      # This SDK mirrors Resend's, and upstream-parity.test.ts compares the two, so
+      # a release that adds something stays red until it is ported.
+      resend:
+        patterns: ["resend"]
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly }

@@ -1,0 +1,324 @@
+import createFetchMock from 'vitest-fetch-mock';
+import { I10 } from '../../i10';
+import { mockSuccessResponse } from '../../test-utils/mock-fetch';
+import type {
+  ListContactTopicsOptions,
+  ListContactTopicsResponseSuccess,
+} from './interfaces/list-contact-topics.interface';
+import type {
+  UpdateContactTopicsOptions,
+  UpdateContactTopicsResponseSuccess,
+} from './interfaces/update-contact-topics.interface';
+
+const fetchMocker = createFetchMock(vi);
+fetchMocker.enableMocks();
+
+describe('ContactTopics', () => {
+  afterEach(() => fetchMock.resetMocks());
+  afterAll(() => fetchMocker.disableMocks());
+
+  describe('update', () => {
+    it('updates contact topics with opt_in', async () => {
+      const payload: UpdateContactTopicsOptions = {
+        email: 'eve+2@example.com',
+        topics: [
+          {
+            id: 'c7e1e488-ae2c-4255-a40c-a4db3af7ed0b',
+            subscription: 'opt_in',
+          },
+        ],
+      };
+      const response: UpdateContactTopicsResponseSuccess = {
+        id: '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223',
+      };
+
+      mockSuccessResponse(response, {});
+
+      const resend = new I10('i10_live_test_key');
+      await expect(
+        resend.contacts.topics.update(payload),
+      ).resolves.toMatchInlineSnapshot(`
+        {
+          "data": {
+            "id": "3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223",
+          },
+          "error": null,
+          "headers": {
+            "content-type": "application/json",
+          },
+        }
+      `);
+    });
+
+    it('updates contact topics with opt_out', async () => {
+      const payload: UpdateContactTopicsOptions = {
+        email: 'eve+2@example.com',
+        topics: [
+          {
+            id: 'c7e1e488-ae2c-4255-a40c-a4db3af7ed0b',
+            subscription: 'opt_out',
+          },
+        ],
+      };
+      const response: UpdateContactTopicsResponseSuccess = {
+        id: '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223',
+      };
+
+      mockSuccessResponse(response, {});
+
+      const resend = new I10('i10_live_test_key');
+      await expect(
+        resend.contacts.topics.update(payload),
+      ).resolves.toMatchInlineSnapshot(`
+        {
+          "data": {
+            "id": "3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223",
+          },
+          "error": null,
+          "headers": {
+            "content-type": "application/json",
+          },
+        }
+      `);
+    });
+
+    it('updates contact topics with both opt_in and opt_out', async () => {
+      const payload: UpdateContactTopicsOptions = {
+        email: 'eve+2@example.com',
+        topics: [
+          {
+            id: 'c7e1e488-ae2c-4255-a40c-a4db3af7ed0b',
+            subscription: 'opt_in',
+          },
+          {
+            id: 'another-topic-id',
+            subscription: 'opt_out',
+          },
+        ],
+      };
+      const response: UpdateContactTopicsResponseSuccess = {
+        id: '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223',
+      };
+
+      mockSuccessResponse(response, {});
+
+      const resend = new I10('i10_live_test_key');
+      await expect(
+        resend.contacts.topics.update(payload),
+      ).resolves.toMatchInlineSnapshot(`
+        {
+          "data": {
+            "id": "3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223",
+          },
+          "error": null,
+          "headers": {
+            "content-type": "application/json",
+          },
+        }
+      `);
+    });
+
+    it('returns error when missing both id and email', async () => {
+      const payload = {
+        topics: [
+          {
+            id: 'c7e1e488-ae2c-4255-a40c-a4db3af7ed0b',
+            subscription: 'opt_in',
+          },
+        ],
+      };
+      const resend = new I10('i10_live_test_key');
+
+      const result = resend.contacts.topics.update(
+        payload as UpdateContactTopicsOptions,
+      );
+
+      await expect(result).resolves.toMatchInlineSnapshot(`
+{
+  "data": null,
+  "error": {
+    "message": "Missing \`id\` or \`email\` field.",
+    "name": "missing_required_field",
+    "statusCode": null,
+  },
+  "headers": null,
+}
+`);
+    });
+
+    it('updates contact topics using ID', async () => {
+      const payload: UpdateContactTopicsOptions = {
+        id: '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223',
+        topics: [
+          {
+            id: 'c7e1e488-ae2c-4255-a40c-a4db3af7ed0b',
+            subscription: 'opt_in',
+          },
+        ],
+      };
+      const response: UpdateContactTopicsResponseSuccess = {
+        id: '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223',
+      };
+
+      mockSuccessResponse(response, {});
+
+      const resend = new I10('i10_live_test_key');
+      await expect(
+        resend.contacts.topics.update(payload),
+      ).resolves.toMatchInlineSnapshot(`
+        {
+          "data": {
+            "id": "3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223",
+          },
+          "error": null,
+          "headers": {
+            "content-type": "application/json",
+          },
+        }
+      `);
+    });
+  });
+
+  describe('list', () => {
+    it('gets contact topics by email', async () => {
+      const options: ListContactTopicsOptions = {
+        email: 'eve@example.com',
+      };
+      const response: ListContactTopicsResponseSuccess = {
+        has_more: false,
+        object: 'list',
+        data: [
+          {
+            id: 'c7e1e488-ae2c-4255-a40c-a4db3af7ed0b',
+            name: 'Test Topic',
+            description: 'This is a test topic',
+            subscription: 'opt_in',
+          },
+          {
+            id: 'another-topic-id',
+            name: 'Another Topic',
+            description: null,
+            subscription: 'opt_out',
+          },
+        ],
+      };
+
+      mockSuccessResponse(response, {});
+
+      const resend = new I10('i10_live_test_key');
+      await expect(
+        resend.contacts.topics.list(options),
+      ).resolves.toMatchInlineSnapshot(`
+        {
+          "data": {
+            "data": [
+              {
+                "description": "This is a test topic",
+                "id": "c7e1e488-ae2c-4255-a40c-a4db3af7ed0b",
+                "name": "Test Topic",
+                "subscription": "opt_in",
+              },
+              {
+                "description": null,
+                "id": "another-topic-id",
+                "name": "Another Topic",
+                "subscription": "opt_out",
+              },
+            ],
+            "has_more": false,
+            "object": "list",
+          },
+          "error": null,
+          "headers": {
+            "content-type": "application/json",
+          },
+        }
+      `);
+    });
+
+    it('gets contact topics by ID', async () => {
+      const options: ListContactTopicsOptions = {
+        id: '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223',
+      };
+      const response: ListContactTopicsResponseSuccess = {
+        has_more: false,
+        object: 'list',
+        data: [
+          {
+            id: 'c7e1e488-ae2c-4255-a40c-a4db3af7ed0b',
+            name: 'Test Topic',
+            description: 'This is a test topic',
+            subscription: 'opt_in',
+          },
+        ],
+      };
+
+      mockSuccessResponse(response, {});
+
+      const resend = new I10('i10_live_test_key');
+      await expect(
+        resend.contacts.topics.list(options),
+      ).resolves.toMatchInlineSnapshot(`
+        {
+          "data": {
+            "data": [
+              {
+                "description": "This is a test topic",
+                "id": "c7e1e488-ae2c-4255-a40c-a4db3af7ed0b",
+                "name": "Test Topic",
+                "subscription": "opt_in",
+              },
+            ],
+            "has_more": false,
+            "object": "list",
+          },
+          "error": null,
+          "headers": {
+            "content-type": "application/json",
+          },
+        }
+      `);
+    });
+
+    it('returns error when missing both id and email', async () => {
+      const options = {};
+      const resend = new I10('i10_live_test_key');
+
+      const result = resend.contacts.topics.list(
+        options as ListContactTopicsOptions,
+      );
+
+      await expect(result).resolves.toMatchInlineSnapshot(`
+{
+  "data": null,
+  "error": {
+    "message": "Missing \`id\` or \`email\` field.",
+    "name": "missing_required_field",
+    "statusCode": null,
+  },
+  "headers": null,
+}
+`);
+    });
+  });
+
+  describe('encodes the contact email in the path', () => {
+    it.each([
+      ['a#b@example.com', 'a%23b%40example.com'],
+      [
+        'user%domain.com@gtempaccount.com',
+        'user%25domain.com%40gtempaccount.com',
+      ],
+    ])('update and list %s', async (email, encoded) => {
+      mockSuccessResponse({}, {});
+      const resend = new I10('i10_live_123');
+
+      await resend.contacts.topics.update({ email, topics: [] });
+      await resend.contacts.topics.list({ email });
+
+      const urls = fetchMock.mock.calls.map(([url]) => String(url));
+      expect(urls[0]).toBe(`https://api.i10.tech/contacts/${encoded}/topics`);
+      expect(urls[1]).toBe(`https://api.i10.tech/contacts/${encoded}/topics`);
+    });
+  });
+});

@@ -1,0 +1,130 @@
+import type * as React from 'react';
+import type { PostOptions } from '../../common/interfaces';
+import type { IdempotentRequest } from '../../common/interfaces/idempotent-request.interface';
+import type { RequireAtLeastOne } from '../../common/interfaces/require-at-least-one';
+import type { Response } from '../../interfaces';
+import type { EmailHeaders } from './email-headers.interface';
+
+interface EmailRenderOptions {
+  /**
+   * The React component used to write the message.
+   */
+  react: React.ReactNode;
+  /**
+   * The HTML version of the message.
+   */
+  html: string;
+  /**
+   * The plain text version of the message.
+   */
+  text: string;
+}
+
+interface EmailTemplateOptions {
+  template: {
+    id: string;
+    variables?: Record<string, string | number>;
+  };
+}
+
+interface CreateEmailBaseOptionsWithTemplate
+  extends Omit<CreateEmailBaseOptions, 'from' | 'subject'> {
+  from?: string;
+  subject?: string;
+}
+
+interface CreateEmailBaseOptions {
+  /**
+   * Filename and content of attachments (max 40mb per email)
+   */
+  attachments?: Attachment[];
+  /**
+   * Blind carbon copy recipient email address. For multiple addresses, send as an array of strings.
+   */
+  bcc?: string | string[];
+  /**
+   * Carbon copy recipient email address. For multiple addresses, send as an array of strings.
+   */
+  cc?: string | string[];
+  /**
+   * Sender email address. To include a friendly name, use the format `"Your Name <sender@domain.com>"`
+   */
+  from: string;
+  /**
+   * Custom headers to add to the email.
+   */
+  headers?: EmailHeaders;
+  /**
+   * Reply-to email address. For multiple addresses, send as an array of strings.
+   */
+  replyTo?: string | string[];
+  /**
+   * Email subject.
+   */
+  subject: string;
+  /**
+   * Email tags
+   */
+  tags?: Tag[];
+  /**
+   * Recipient email address. For multiple addresses, send as an array of strings. Max 50.
+   */
+  to: string | string[];
+  /**
+   * The id of the topic you want to send to
+   */
+  topicId?: string | null;
+  /**
+   * Schedule email to be sent later.
+   * The date should be in ISO 8601 format (e.g: 2024-08-05T11:52:01.858Z).
+   */
+  scheduledAt?: string;
+}
+
+export type CreateEmailOptions =
+  | ((RequireAtLeastOne<EmailRenderOptions> & CreateEmailBaseOptions) & {
+      template?: never;
+    })
+  | ((EmailTemplateOptions & CreateEmailBaseOptionsWithTemplate) & {
+      react?: never;
+      html?: never;
+      text?: never;
+    });
+
+export interface CreateEmailRequestOptions
+  extends PostOptions,
+    IdempotentRequest {}
+
+export interface CreateEmailResponseSuccess {
+  /** The ID of the newly created email. */
+  id: string;
+}
+
+export type CreateEmailResponse = Response<CreateEmailResponseSuccess>;
+
+export interface Attachment {
+  /** Content of an attached file, as a base64 string or binary data, which is sent as base64. */
+  content?: string | Buffer | Uint8Array | ArrayBuffer;
+  /** Name of attached file. */
+  filename?: string | false | undefined;
+  /** Path where the attachment file is hosted */
+  path?: string;
+  /** Optional content type for the attachment, if not set will be derived from the filename property */
+  contentType?: string;
+  /**
+   * Optional content ID for the attachment, to be used as a reference in the HTML content.
+   * If set, this attachment will be sent as an inline attachment and you can reference it in the HTML content using the `cid:` prefix.
+   */
+  contentId?: string;
+}
+
+export type Tag = {
+  /**
+   * The name of the email tag. It can only contain ASCII letters (a–z, A–Z), numbers (0–9), underscores (_), or dashes (-). It can contain no more than 256 characters.
+   */
+  name: string;
+  /**
+   * The value of the email tag. It can only contain ASCII letters (a–z, A–Z), numbers (0–9), underscores (_), or dashes (-). It can contain no more than 256 characters.
+   */
+  value: string;
+};

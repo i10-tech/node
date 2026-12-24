@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun run check-types
+      - run: bun run test
+      - run: bun run build
+
+  # Publishes to npm when main has a version npm does not have. There is no npm
+  # token: npm trusts this repository and this file's name (trusted publishing),
+  # so renaming the file means changing the package's settings on npmjs.com.
+  publish:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for this version on npm
+        id: npm
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version package.json)
+          status=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' \
+            "https://registry.npmjs.org/@i10%2fnode/${version}")
+          case "$status" in
+            200) echo "@i10/node ${version} is already on npm." ;;
+            404) echo "new=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::npm answered ${status} for @i10/node ${version}"; exit 1 ;;
+          esac
+      - if: steps.npm.outputs.new == 'true'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true
+      # Node 24 ships an npm that supports trusted publishing.
+      - if: steps.npm.outputs.new == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - if: steps.npm.outputs.new == 'true'
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          npm publish

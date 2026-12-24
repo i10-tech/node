@@ -1,0 +1,3 @@
+[install]
+# Refuse a dependency version published less than a day ago (in seconds).
+minimumReleaseAge = 86400
